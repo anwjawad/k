@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Admission Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="logo">
+                <i class="fa-solid fa-hospital-user"></i>
+                <span>Pulse HMIS</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-target="planned-admissions">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                    <span>Planned Admissions</span>
+                </a>
+                <div class="nav-divider">Departments</div>
+                <a href="#" class="nav-item" data-target="dept-medical">
+                    <i class="fa-solid fa-stethoscope"></i>
+                    <span>Medical</span>
+                </a>
+                <a href="#" class="nav-item" data-target="dept-surgical">
+                    <i class="fa-solid fa-syringe"></i>
+                    <span>Surgical</span>
+                </a>
+                <a href="#" class="nav-item" data-target="dept-hematology">
+                    <i class="fa-solid fa-droplet"></i>
+                    <span>Hematology</span>
+                </a>
+                <a href="#" class="nav-item" data-target="dept-icu">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                    <span>ICU</span>
+                </a>
+                <a href="#" class="nav-item" data-target="dept-treatment">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                    <span>Treatment Room</span>
+                </a>
+                <div class="nav-divider">System Actions</div>
+                <a href="#" class="nav-item text-warning" onclick="app.openMorningUpdateModal()"
+                    style="color: var(--warning);">
+                    <i class="fa-solid fa-sun text-warning"></i>
+                    <span>Morning Update</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <h1 id="current-page-title">Dashboard</h1>
+                </div>
+                <div class="user-profile">
+                    <span id="sync-status"
+                        style="font-size: 0.8rem; margin-right: 15px; font-weight: 600; transition: color 0.3s;"></span>
+                    <div class="avatar">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <span>Admin</span>
+                </div>
+            </header>
+
+            <div class="views-container">
+                <!-- Dashboard View -->
+                <section id="dashboard" class="view active">
+                    <div class="stats-grid" id="dashboard-stats">
+                        <!-- Stats cards will be injected here -->
+                    </div>
+                </section>
+
+                <!-- Planned Admissions View -->
+                <section id="planned-admissions" class="view">
+                    <div class="action-bar">
+                        <h2>Planned Admissions List</h2>
+                        <button class="btn btn-primary" onclick="app.openAddPatientModal()">
+                            <i class="fa-solid fa-plus"></i> New Admission
+                        </button>
+                    </div>
+                    <div class="table-container glass-panel">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>MRN</th>
+                                    <th>Patient Name</th>
+                                    <th>Gender</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planned-patients-list">
+                                <!-- Patient rows will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Department Views will be dynamically updated using a single template -->
+                <section id="department-view" class="view">
+                    <div class="dept-header">
+                        <h2 id="dept-title">Department Name</h2>
+                        <div class="dept-stats glass-panel">
+                            <div class="stat">
+                                <span class="label">Total Beds</span>
+                                <span class="value" id="dept-total-beds">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label"><i class="fa-solid fa-mars text-blue"></i> Male Free</span>
+                                <span class="value text-blue" id="dept-male-free">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="label"><i class="fa-solid fa-venus text-pink"></i> Female Free</span>
+                                <span class="value text-pink" id="dept-female-free">0</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="beds-grid" id="beds-container">
+                        <!-- Bed cards will be injected here -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Patient Modal -->
+    <div class="modal-overlay" id="add-patient-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Add Planned Admission</h3>
+                <button class="btn-close" onclick="app.closeModal('add-patient-modal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="add-patient-form">
+                    <div class="form-group">
+                        <label for="p-name">Patient Name</label>
+                        <input type="text" id="p-name" required placeholder="Full Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="p-mrn">MRN (Medical Record Number)</label>
+                        <input type="text" id="p-mrn" required placeholder="e.g. 12345678">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="p-gender" value="Male" required>
+                                <span><i class="fa-solid fa-mars"></i> Male</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="p-gender" value="Female" required>
+                                <span><i class="fa-solid fa-venus"></i> Female</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="app.closeModal('add-patient-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Patient</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admit to Bed Modal -->
+    <div class="modal-overlay" id="admit-bed-modal">
+        <div class="modal glass-panel">
+            <div class="modal-header">
+                <h3>Admit Patient to Bed</h3>
+                <button class="btn-close" onclick="app.closeModal('admit-bed-modal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="admit-info glass-panel sm">
+                    <p><strong>Patient:</strong> <span id="admit-p-name"></span></p>
+                    <p><strong>MRN:</strong> <span id="admit-p-mrn"></span></p>
+                    <p><strong>Gender:</strong> <span id="admit-p-gender"></span></p>
+                </div>
+                <div class="form-group mt-3">
+                    <label for="select-dept">Select Department</label>
+                    <select id="select-dept" class="form-control" onchange="app.updateBedSelection()">
+                        <option value="">-- Select Department --</option>
+                        <option value="Medical">Medical</option>
+                        <option value="Surgical">Surgical</option>
+                        <option value="Hematology">Hematology</option>
+                        <option value="ICU">ICU</option>
+                        <option value="Treatment room">Treatment room</option>
+                    </select>
+                </div>
+                <div class="form-group" id="bed-selection-group" style="display: none;">
+                    <label for="select-bed">Available Beds (Matching Gender)</label>
+                    <select id="select-bed" class="form-control">
+                        <!-- Bed options will be injected here -->
+                    </select>
+                </div>
+                <div class="alert alert-warning" id="no-beds-warning" style="display: none;">
+                    <i class="fa-solid fa-triangle-exclamation"></i> No matching beds available in this department.
+                </div>
+            </div>
+            <div class="modal-actions mt-4">
+                <button type="button" class="btn btn-secondary"
+                    onclick="app.closeModal('admit-bed-modal')">Cancel</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-admit"
+                    onclick="app.confirmAdmission()">Admit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Morning Update Modal -->
+    <div class="modal-overlay" id="morning-update-modal">
+        <div class="modal glass-panel" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-sun text-warning"></i> Morning Beds Update</h3>
+                <button class="btn-close" onclick="app.closeModal('morning-update-modal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">
+                    Set the number of empty beds available in each department after the morning round.
+                    Warning: This action will reset the current occupancy state in the system (Admitted patients will
+                    return to waiting status).
+                </p>
+                <form id="morning-update-form">
+                    <div class="table-container">
+                        <table class="data-table" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th><i class="fa-solid fa-mars text-blue"></i> Male Beds</th>
+                                    <th><i class="fa-solid fa-venus text-pink"></i> Female Beds</th>
+                                </tr>
+                            </thead>
+                            <tbody id="morning-update-tbody">
+                                <!-- Generated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-actions mt-4">
+                        <button type="button" class="btn btn-secondary"
+                            onclick="app.closeModal('morning-update-modal')">Cancel</button>
+                        <button type="submit" class="btn btn-primary"
+                            style="background: var(--warning); color: #000;"><i class="fa-solid fa-rotate-right"></i>
+                            Update System</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>
